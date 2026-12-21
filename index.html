@@ -98,6 +98,7 @@ footer p{margin:0}
 .val[open] i::before,.val[open] i::after{background:var(--blk)}
 .val[open] i::after{transform:translate(-50%,-50%) rotate(0)}
 .val p{margin:10px 0 0;color:var(--mute)}
+.val[open] p{animation:vfade .6s ease both}@keyframes vfade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .val .more{color:var(--ink);padding-top:10px;border-top:1px solid var(--line);margin-top:14px}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv.pre{opacity:1;transform:none}}
@@ -232,10 +233,10 @@ body.mf .hero{border-bottom:1px solid var(--line)}
 <details class="val rv" open><summary><b><span data-v="de">Innovation</span><span data-v="en">Innovation</span><span data-v="zh" lang="zh">创新</span></b><i aria-hidden="true"></i></summary>
 <p data-v="de">Wir bringen moderne Speichertechnologie in den deutschen Markt.</p><p data-v="en" lang="en">We bring advanced storage technology to the German market.</p><p data-v="zh" lang="zh">将先进的储能技术引入德国市场。</p>
 <p class="more" data-v="de">Wir beobachten den Markt laufend und wählen Hersteller sorgfältig aus.</p><p class="more" data-v="en" lang="en">We follow the market closely and choose manufacturers carefully.</p><p class="more" data-v="zh" lang="zh">我们持续关注市场，审慎选择制造商。</p></details>
-<details class="val rv"><summary><b><span data-v="de">Zuverlässigkeit</span><span data-v="en">Reliability</span><span data-v="zh" lang="zh">可靠</span></b><i aria-hidden="true"></i></summary>
+<details class="val rv" open><summary><b><span data-v="de">Zuverlässigkeit</span><span data-v="en">Reliability</span><span data-v="zh" lang="zh">可靠</span></b><i aria-hidden="true"></i></summary>
 <p data-v="de">Sorgfältige Prüfung, verbindliche Zusagen, langfristige Partnerschaften.</p><p data-v="en" lang="en">Careful checks, binding commitments, long-term partnerships.</p><p data-v="zh" lang="zh">严格审核、可靠承诺、长期合作。</p>
 <p class="more" data-v="de">Vor jedem Angebot prüfen wir Zertifikate, Registrierung, Garantie und Service in Deutschland.</p><p class="more" data-v="en" lang="en">Before every offer we check certificates, registration, warranty and service in Germany.</p><p class="more" data-v="zh" lang="zh">每次报价前，我们都会核查产品在德国的认证、注册、质保与售后服务。</p></details>
-<details class="val rv"><summary><b><span data-v="de">Integrität</span><span data-v="en">Integrity</span><span data-v="zh" lang="zh">诚信</span></b><i aria-hidden="true"></i></summary>
+<details class="val rv" open><summary><b><span data-v="de">Integrität</span><span data-v="en">Integrity</span><span data-v="zh" lang="zh">诚信</span></b><i aria-hidden="true"></i></summary>
 <p data-v="de">Transparenz gegenüber Herstellern, Partnern und Kunden.</p><p data-v="en" lang="en">Transparency towards manufacturers, partners and customers.</p><p data-v="zh" lang="zh">对制造商、合作伙伴和客户保持透明。</p>
 <p class="more" data-v="de">Klare Konditionen, offene Kommunikation und keine Versprechen, die wir nicht halten können.</p><p class="more" data-v="en" lang="en">Clear terms, open communication and no promises we cannot keep.</p><p class="more" data-v="zh" lang="zh">条件清晰、沟通坦诚，绝不做无法兑现的承诺。</p></details>
 </div>
@@ -311,6 +312,12 @@ if(false){
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.rv').forEach((el,i)=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('pre');el.style.transitionDelay=(el.classList.contains('val')?[...el.parentNode.children].indexOf(el)*0.1:0)+'s';io.observe(el)}});
 }
+const vals=[...document.querySelectorAll('.val')];
+vals.forEach(d=>d.querySelector('summary').addEventListener('click',()=>{d.dataset.u='1'}));
+{let next=0;const pend=vals.filter(d=>d.getBoundingClientRect().top>innerHeight*0.7);pend.forEach(d=>d.open=false);
+const openLater=d=>{const now=performance.now();next=Math.max(now,next+450);setTimeout(()=>{if(!d.dataset.u)d.open=true},reduce?0:next-now)};
+const chk=()=>{for(let i=pend.length-1;i>=0;i--){if(pend[i].getBoundingClientRect().top<innerHeight*0.7){openLater(pend.splice(i,1)[0])}}if(!pend.length)removeEventListener('scroll',chk)};
+pend.sort((x,y)=>vals.indexOf(y)-vals.indexOf(x));addEventListener('scroll',chk,{passive:true})}
 const steps=document.getElementById('steps'),sts=[...steps.querySelectorAll('.st')],n=sts.length;
 const prog=()=>{const r=steps.getBoundingClientRect(),start=innerHeight*0.85,end=innerHeight*0.35;let p=(start-r.top)/(start-end);p=Math.max(0,Math.min(1,p));if(reduce)p=1;
 const x=p*(n-1);sts.forEach((s,i)=>{s.style.setProperty('--p',Math.max(0,Math.min(1,x-i)));s.classList.toggle('on',i===0||x>=i-0.001)})};
@@ -320,6 +327,5 @@ const okMsg={de:'Adresse kopiert.',en:'Address copied.',zh:'邮箱已复制。'}
 cp.addEventListener('click',async()=>{const l=document.body.dataset.lang;try{await navigator.clipboard.writeText('michael.wahl@tervana-energy.de');cn.textContent=okMsg[l]}catch(e){cn.textContent=noMsg[l]}});
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
